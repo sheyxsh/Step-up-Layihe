@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StepUp - Modern Shoe Store</title>
+    <style>
+        /* Css kodlari buradadir. */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #0f111a; color: #ffffff; scroll-behavior: smooth; }
+        header { background-color: #161b22; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; border-bottom: 2px solid #00d4ff; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: #00d4ff; letter-spacing: 2px; }
+        nav ul { display: flex; list-style: none; }
+        nav ul li { margin-left: 20px; }
+        nav ul li a { color: #ccc; text-decoration: none; transition: 0.3s; }
+        nav ul li a:hover { color: #00d4ff; }
+        .search-container { text-align: center; padding: 40px 20px; background: #161b22; }
+        .search-box { padding: 12px 20px; width: 300px; border-radius: 25px; border: 2px solid #333; background: #0f111a; color: white; outline: none; transition: 0.3s; }
+        .search-box:focus { border-color: #00d4ff; width: 350px; }
+        .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+        .cards-wrapper { display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; }
+        .card { background: #161b22; border-radius: 15px; padding: 20px; width: 280px; text-align: center; border: 1px solid #333; transition: 0.3s; }
+        .card:hover { border-color: #00d4ff; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0, 212, 255, 0.2); }
+        .contact-section { background: #161b22; padding: 60px 20px; text-align: center; margin-top: 50px; }
+        .contact-form { max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; }
+        .contact-form input, .contact-form textarea { padding: 12px; border-radius: 8px; border: 1px solid #333; background: #0f111a; color: white; }
+        .send-btn { background: #00d4ff; color: #000; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .send-btn:hover { background: #00b8e6; }
+        footer { text-align: center; padding: 30px; color: #666; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">StepUp</div>
+        <nav>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#products">Modellər</a></li>
+                <li><a href="#contact">Əlaqə</a></li>
+            </ul>
+        </nav>
+    </header>
+     <div id="latestMessage" style="color: yellow; padding: 20px; border: 1px dashed red;">
+    Son daxil olan mesaj burada görsənəcək...
+     </div>
+    <div class="search-container">
+        <h2>İstədiyin modeli tap</h2><br>
+        <input type="text" id="searchInput" class="search-box" placeholder="Axtarış..." onkeyup="filterShoes()">
+    </div>
+
+    <div class="container" id="products">
+        <div class="cards-wrapper">
+            <div class="card"><h3>Air Max Pro</h3><p>İdman üçün mükəmməl hava keçirən model.</p></div>
+            <div class="card"><h3>Urban Classic</h3><p>Şəhər gəzintiləri üçün şık dəri ayaqqabı.</p></div>
+            <div class="card"><h3>Trail Hunter</h3><p>Dağ və təbiət yürüşləri üçün dözümlü model.</p></div>
+        </div>
+    </div>
+
+    <section class="contact-section" id="contact">
+        <h2>Bizimlə Əlaqə</h2>
+        <p style="color: #888; margin-bottom: 20px;">Sualınız var? Formu doldurun.</p>
+        <form class="contact-form" id="contactForm">
+            <input type="text" id="userName" placeholder="Adınız" required>
+            <input type="email" id="userEmail" placeholder="Email ünvanınız" required>
+            <textarea id="userMessage" rows="4" placeholder="Mesajınız" required></textarea>
+            <button type="submit" class="send-btn">Göndər</button>
+        </form>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 StepUp Ayaqqabı Dünyası. Bütün hüquqlar qorunur.</p>
+    </footer>
+
+    <script>
+        // 1. Axtarış funksiyası
+        function filterShoes() {
+            let input = document.getElementById('searchInput').value.toLowerCase();
+            let cards = document.getElementsByClassName('card');
+            for (let i = 0; i < cards.length; i++) {
+                let title = cards[i].getElementsByTagName('h3')[0].innerText.toLowerCase();
+                cards[i].style.display = title.includes(input) ? "" : "none";
+            }
+        }
+
+        // 2. BAZAYA MƏLUMAT GÖNDƏRMƏ (Backend Connection)
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                full_name: document.getElementById('userName').value,
+                email: document.getElementById('userEmail').value,
+                message_content: document.getElementById('userMessage').value
+            };
+
+            try {
+                const response = await fetch('http://localhost:3000/send-message', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                // if (response.ok) {
+                //     alert("Uğurla tamamlandı! Məlumat PostgreSQL bazasına yazıldı.");
+                //     document.getElementById('contactForm').reset();
+                // } else {
+                //     alert("Xəta: Server cavab vermir.");
+                // }
+
+
+                if (response.ok) {
+    alert("Mesaj bazaya yazıldı!");
+    
+    // XSS BURADA BAŞ VERİR:
+    // Biz 'innerHTML' istifadə edirik ki, brauzer gələn mətni kod kimi oxusun.
+    const msg = document.getElementById('userMessage').value;
+    document.getElementById('latestMessage').innerHTML = "Son mesaj: " + msg;
+    
+    document.getElementById('contactForm').reset();
+}
+            } catch (err) {
+                alert("Server xətası! node server.js işləyirmi?");
+            }
+        });
+    </script>
+</body>
+</html>
